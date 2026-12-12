@@ -1,0 +1,83 @@
+# ============================================================
+# ROS2 CONTROLLERS — robot_arm_gazebo
+# ROS 2 Jazzy + Gazebo Harmonic + ros2_control
+#
+# gz_ros2_control plugin reads this file via gazebo.xacro:
+#   <parameters>$(find robot_arm_description)/config/ros2_controllers.yaml
+#
+# MAGNETIC GRIPPER UPDATE:
+#   gripper_controller  — REMOVED (no finger joints)
+#   left_finger_joint   — REMOVED from broadcaster
+#   right_finger_joint  — REMOVED from broadcaster
+# ============================================================
+
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+# ============================================================
+# JOINT STATE BROADCASTER PARAMS
+# Only arm joints — no finger joints exist anymore
+# ============================================================
+joint_state_broadcaster:
+  ros__parameters:
+    joints:
+      - joint_1
+      - joint_2
+      - joint_3
+      - joint_4
+      - joint_5
+      - joint_6
+    interfaces:
+      - position
+      - velocity
+
+# ============================================================
+# ARM CONTROLLER PARAMS
+# ============================================================
+arm_controller:
+  ros__parameters:
+
+    joints:
+      - joint_1
+      - joint_2
+      - joint_3
+      - joint_4
+      - joint_5
+      - joint_6
+
+    command_interfaces:
+      - position
+
+    state_interfaces:
+      - position
+      - velocity
+
+    allow_partial_joints_goal: false
+    open_loop_control: false
+    allow_integration_in_goal_trajectories: true
+    interpolation_method: splines
+
+    constraints:
+      goal_time: 1.0
+      stopped_velocity_tolerance: 0.05
+      joint_1: { goal: 0.05, trajectory: 0.15 }
+      joint_2: { goal: 0.05, trajectory: 0.15 }
+      joint_3: { goal: 0.05, trajectory: 0.15 }
+      joint_4: { goal: 0.05, trajectory: 0.15 }
+      joint_5: { goal: 0.05, trajectory: 0.15 }
+      joint_6: { goal: 0.05, trajectory: 0.15 }
+
+    gains:
+      joint_1: { p: 500.0, i: 0.05, d: 50.0, i_clamp: 5.0 }
+      joint_2: { p: 500.0, i: 0.05, d: 50.0, i_clamp: 5.0 }
+      joint_3: { p: 400.0, i: 0.05, d: 40.0, i_clamp: 5.0 }
+      joint_4: { p: 200.0, i: 0.01, d: 20.0, i_clamp: 2.0 }
+      joint_5: { p: 200.0, i: 0.01, d: 20.0, i_clamp: 2.0 }
+      joint_6: { p: 100.0, i: 0.01, d: 10.0, i_clamp: 1.0 }
