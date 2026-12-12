@@ -1,0 +1,78 @@
+# ============================================================
+# JOINT LIMITS — robot_arm_moveit
+# ROS 2 Jazzy + MoveIt 2
+#
+# Defines velocity + acceleration limits for trajectory
+# planning. MoveIt uses these instead of URDF limits
+# when has_velocity_limits / has_acceleration_limits = true.
+#
+# Realistic UR5-style limits:
+#   Base/Shoulder : slower (heavy, high inertia)
+#   Wrist joints  : faster (light, low inertia)
+#
+# Units:
+#   velocity     : rad/s
+#   acceleration : rad/s²
+# ============================================================
+
+joint_limits:
+
+  # ----------------------------------------------------------
+  # JOINT 1 — Base Rotation (Z)
+  # Heaviest rotation, full arm inertia
+  # ----------------------------------------------------------
+  joint_1:
+    has_velocity_limits:     true
+    max_velocity:            1.570   # 90 deg/s
+    has_acceleration_limits: true
+    max_acceleration:        1.000   # smooth ramp up
+
+  # ----------------------------------------------------------
+  # JOINT 2 — Shoulder Pitch (Y)
+  # Carries full arm weight — most torque
+  # ----------------------------------------------------------
+  joint_2:
+    has_velocity_limits:     true
+    max_velocity:            1.570   # 90 deg/s
+    has_acceleration_limits: true
+    max_acceleration:        1.000
+
+  # ----------------------------------------------------------
+  # JOINT 3 — Elbow Pitch (Y)
+  # Medium load — forearm + wrist weight
+  # ----------------------------------------------------------
+  joint_3:
+    has_velocity_limits:     true
+    max_velocity:            1.745   # 100 deg/s
+    has_acceleration_limits: true
+    max_acceleration:        1.200
+
+  # ----------------------------------------------------------
+  # JOINT 4 — Wrist 1 Pitch (Y)
+  # Light load — faster motion allowed
+  # ----------------------------------------------------------
+  joint_4:
+    has_velocity_limits:     true
+    max_velocity:            2.618   # 150 deg/s
+    has_acceleration_limits: true
+    max_acceleration:        1.500
+
+  # ----------------------------------------------------------
+  # JOINT 5 — Wrist 2 Yaw (Z)
+  # Light load — faster motion allowed
+  # ----------------------------------------------------------
+  joint_5:
+    has_velocity_limits:     true
+    max_velocity:            2.618   # 150 deg/s
+    has_acceleration_limits: true
+    max_acceleration:        1.500
+
+  # ----------------------------------------------------------
+  # JOINT 6 — Wrist 3 Roll (Y)
+  # Lightest — fastest motion
+  # ----------------------------------------------------------
+  joint_6:
+    has_velocity_limits:     true
+    max_velocity:            3.141   # 180 deg/s
+    has_acceleration_limits: true
+    max_acceleration:        2.000

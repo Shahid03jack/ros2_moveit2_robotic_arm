@@ -1,0 +1,45 @@
+# ============================================================
+# KINEMATICS — robot_arm_moveit
+# ROS 2 Jazzy + MoveIt 2
+#
+# Defines the IK solver for each planning group.
+#
+# Solver: KDL (Kinematics and Dynamics Library)
+#   - Ships with MoveIt 2, no extra install needed
+#   - Numerical IK solver — iterative Jacobian method
+#   - Good for verification and development
+#   - Swap to TRAC-IK later for better performance
+#
+# Chain: base_link → tool_flange (6-DOF)
+# ============================================================
+
+arm:
+  # ----------------------------------------------------------
+  # IK SOLVER PLUGIN
+  # KDL — default MoveIt 2 numerical solver
+  # ----------------------------------------------------------
+  kinematics_solver: kdl_kinematics_plugin/KDLKinematicsPlugin
+  kinematics_solver_search_resolution: 0.005
+
+  # ----------------------------------------------------------
+  # SOLVER TIMEOUT
+  # Max time (seconds) MoveIt waits for IK solution.
+  # Increase if IK fails on difficult poses.
+  # ----------------------------------------------------------
+  kinematics_solver_timeout: 0.05
+
+  # ----------------------------------------------------------
+  # SOLVER ATTEMPTS
+  # Number of random restarts if IK fails first try.
+  # Higher = more reliable but slower.
+  # ----------------------------------------------------------
+  kinematics_solver_attempts: 3
+
+  # ----------------------------------------------------------
+  # POSITION + ORIENTATION SEARCH RESOLUTION
+  # Step size for numerical IK search (radians).
+  # Smaller = more accurate but slower.
+  # ----------------------------------------------------------
+  goal_joint_tolerance:       0.0001
+  goal_position_tolerance:    0.0001
+  goal_orientation_tolerance: 0.001

@@ -1,0 +1,44 @@
+# ============================================================
+# MoveIt controller configuration — robot_arm_moveit
+# ROS 2 Jazzy + MoveIt 2
+#
+# This file is loaded by move_group.launch.py and passed straight
+# to the move_group node as parameters, so keys are top-level
+# (NO controller_manager / ros__parameters wrapper here).
+#
+# The ros2_control side (update_rate, arm_controller type, joints,
+# command/state interfaces, constraints) belongs in
+# robot_arm_control/config/controllers.yaml, NOT in this file.
+# ============================================================
+
+moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControllerManager
+
+moveit_simple_controller_manager:
+  controller_names:
+    - arm_controller
+
+  arm_controller:
+    type: FollowJointTrajectory
+    action_ns: follow_joint_trajectory   # -> /arm_controller/follow_joint_trajectory
+    default: true
+    joints:
+      - joint_1
+      - joint_2
+      - joint_3
+      - joint_4
+      - joint_5
+      - joint_6
+
+# Trajectory execution settings (read by move_group)
+trajectory_execution:
+  allow_trajectory_execution: true
+  moveit_manage_controllers: false          # controllers are spawned by the launch file
+  allowed_execution_duration_scaling: 2.0   # velocity/accel scaling is 0.1 in RViz -> slow trajectories
+  allowed_goal_duration_margin: 1.0
+  allowed_start_tolerance: 0.05
+
+# Make move_group publish planned paths / state for RViz
+publish_planning_scene: true
+publish_geometry_updates: true
+publish_state_updates: true
+publish_transforms_updates: true

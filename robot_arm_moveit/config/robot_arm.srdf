@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot name="robot_arm">
+
+    <!-- ============================================================
+         GROUPS
+         arm     : 6-DOF chain base_link → tool_flange (unchanged)
+         gripper : REMOVED left_finger_joint — magnetic gripper has
+                   no actuated joints. The group is kept as a single
+                   link group pointing to magnet_pad_link so MoveIt
+                   still knows where the end effector is, but no
+                   joint planning is needed or possible.
+    ============================================================ -->
+    <group name="arm">
+        <chain base_link="base_link" tip_link="tool_flange"/>
+    </group>
+
+    <!-- Magnetic gripper group — link only, no joints to plan -->
+    <group name="gripper">
+        <link name="magnet_pad_link"/>
+    </group>
+
+    <!-- ============================================================
+         GROUP STATES — arm poses (unchanged)
+    ============================================================ -->
+    <group_state name="zero" group="arm">
+        <joint name="joint_1" value="0"/>
+        <joint name="joint_2" value="0"/>
+        <joint name="joint_3" value="0"/>
+        <joint name="joint_4" value="0"/>
+        <joint name="joint_5" value="0"/>
+        <joint name="joint_6" value="0"/>
+    </group_state>
+
+    <group_state name="home" group="arm">
+        <joint name="joint_1" value="0"/>
+        <joint name="joint_2" value="0"/>
+        <joint name="joint_3" value="0"/>
+        <joint name="joint_4" value="0"/>
+        <joint name="joint_5" value="0"/>
+        <joint name="joint_6" value="0"/>
+    </group_state>
+
+    <!-- REMOVED: open / closed / half_open gripper states
+         No joints to set values for in magnetic gripper. -->
+
+    <!-- ============================================================
+         END EFFECTOR
+         Parent link stays tool_flange — arm plans to tool_flange,
+         magnet_pad hangs below it via fixed joints.
+    ============================================================ -->
+    <end_effector name="gripper" parent_link="tool_flange" group="gripper" parent_group="arm"/>
+
+    <!-- ============================================================
+         VIRTUAL JOINT (unchanged)
+    ============================================================ -->
+    <virtual_joint name="virtual_joint" type="fixed" parent_frame="world" child_link="base_link"/>
+
+    <!-- ============================================================
+         DISABLE COLLISIONS — arm links (all unchanged)
+    ============================================================ -->
+    <disable_collisions link1="base_link" link2="forearm_base_cap_disc" reason="Never"/>
+    <disable_collisions link1="base_link" link2="forearm_base_cap_ring" reason="Never"/>
+    <disable_collisions link1="base_link" link2="shoulder_cap_disc" reason="Adjacent"/>
+    <disable_collisions link1="base_link" link2="shoulder_cap_ring" reason="Adjacent"/>
+    <disable_collisions link1="base_link" link2="shoulder_link" reason="Adjacent"/>
+    <disable_collisions link1="base_link" link2="upper_arm_base_cap_disc" reason="Never"/>
+    <disable_collisions link1="base_link" link2="upper_arm_base_cap_ring" reason="Never"/>
+    <disable_collisions link1="base_link" link2="upper_arm_top_cap_disc" reason="Never"/>
+    <disable_collisions link1="base_link" link2="upper_arm_top_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_disc" link2="forearm_base_cap_ring" reason="Default"/>
+    <disable_collisions link1="forearm_base_cap_disc" link2="forearm_link" reason="Always"/>
+    <disable_collisions link1="forearm_base_cap_disc" link2="forearm_top_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_disc" link2="forearm_top_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_disc" link2="shoulder_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_disc" link2="shoulder_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_disc" link2="shoulder_link" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_disc" link2="tool_flange" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_disc" link2="upper_arm_base_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_disc" link2="upper_arm_base_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_disc" link2="upper_arm_link" reason="Adjacent"/>
+    <disable_collisions link1="forearm_base_cap_disc" link2="upper_arm_top_cap_disc" reason="Default"/>
+    <disable_collisions link1="forearm_base_cap_disc" link2="upper_arm_top_cap_ring" reason="Default"/>
+    <disable_collisions link1="forearm_base_cap_disc" link2="wrist_1_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_disc" link2="wrist_1_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_disc" link2="wrist_1_link" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_disc" link2="wrist_2_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_disc" link2="wrist_2_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_disc" link2="wrist_2_link" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_disc" link2="wrist_3_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_disc" link2="wrist_3_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_disc" link2="wrist_3_link" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_ring" link2="forearm_link" reason="Always"/>
+    <disable_collisions link1="forearm_base_cap_ring" link2="forearm_top_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_ring" link2="forearm_top_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_ring" link2="shoulder_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_ring" link2="shoulder_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_ring" link2="shoulder_link" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_ring" link2="tool_flange" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_ring" link2="upper_arm_base_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_ring" link2="upper_arm_base_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_ring" link2="upper_arm_link" reason="Adjacent"/>
+    <disable_collisions link1="forearm_base_cap_ring" link2="upper_arm_top_cap_disc" reason="Default"/>
+    <disable_collisions link1="forearm_base_cap_ring" link2="upper_arm_top_cap_ring" reason="Default"/>
+    <disable_collisions link1="forearm_base_cap_ring" link2="wrist_1_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_ring" link2="wrist_1_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_ring" link2="wrist_1_link" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_ring" link2="wrist_2_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_ring" link2="wrist_2_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_ring" link2="wrist_2_link" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_ring" link2="wrist_3_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_ring" link2="wrist_3_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_base_cap_ring" link2="wrist_3_link" reason="Never"/>
+    <disable_collisions link1="forearm_link" link2="forearm_top_cap_disc" reason="Adjacent"/>
+    <disable_collisions link1="forearm_link" link2="forearm_top_cap_ring" reason="Adjacent"/>
+    <disable_collisions link1="forearm_link" link2="upper_arm_base_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_link" link2="upper_arm_link" reason="Adjacent"/>
+    <disable_collisions link1="forearm_link" link2="upper_arm_top_cap_disc" reason="Always"/>
+    <disable_collisions link1="forearm_link" link2="upper_arm_top_cap_ring" reason="Always"/>
+    <disable_collisions link1="forearm_link" link2="wrist_1_cap_disc" reason="Adjacent"/>
+    <disable_collisions link1="forearm_link" link2="wrist_1_cap_ring" reason="Adjacent"/>
+    <disable_collisions link1="forearm_link" link2="wrist_1_link" reason="Adjacent"/>
+    <disable_collisions link1="forearm_top_cap_disc" link2="forearm_top_cap_ring" reason="Default"/>
+    <disable_collisions link1="forearm_top_cap_disc" link2="shoulder_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_disc" link2="shoulder_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_disc" link2="shoulder_link" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_disc" link2="upper_arm_base_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_disc" link2="upper_arm_base_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_disc" link2="upper_arm_link" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_disc" link2="upper_arm_top_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_disc" link2="upper_arm_top_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_disc" link2="wrist_1_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_disc" link2="wrist_1_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_disc" link2="wrist_1_link" reason="Always"/>
+    <disable_collisions link1="forearm_top_cap_disc" link2="wrist_2_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_disc" link2="wrist_2_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_disc" link2="wrist_2_link" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_disc" link2="wrist_3_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_disc" link2="wrist_3_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_disc" link2="wrist_3_link" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_ring" link2="shoulder_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_ring" link2="shoulder_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_ring" link2="shoulder_link" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_ring" link2="upper_arm_base_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_ring" link2="upper_arm_base_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_ring" link2="upper_arm_link" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_ring" link2="upper_arm_top_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_ring" link2="upper_arm_top_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_ring" link2="wrist_1_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_ring" link2="wrist_1_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_ring" link2="wrist_1_link" reason="Always"/>
+    <disable_collisions link1="forearm_top_cap_ring" link2="wrist_2_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_ring" link2="wrist_2_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_ring" link2="wrist_2_link" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_ring" link2="wrist_3_cap_disc" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_ring" link2="wrist_3_cap_ring" reason="Never"/>
+    <disable_collisions link1="forearm_top_cap_ring" link2="wrist_3_link" reason="Never"/>
+    <disable_collisions link1="shoulder_cap_disc" link2="shoulder_cap_ring" reason="Default"/>
+    <disable_collisions link1="shoulder_cap_disc" link2="shoulder_link" reason="Never"/>
+    <disable_collisions link1="shoulder_cap_disc" link2="upper_arm_base_cap_disc" reason="Never"/>
+    <disable_collisions link1="shoulder_cap_disc" link2="upper_arm_base_cap_ring" reason="Never"/>
+    <disable_collisions link1="shoulder_cap_disc" link2="upper_arm_top_cap_disc" reason="Never"/>
+    <disable_collisions link1="shoulder_cap_disc" link2="upper_arm_top_cap_ring" reason="Never"/>
+    <disable_collisions link1="shoulder_cap_ring" link2="shoulder_link" reason="Never"/>
+    <disable_collisions link1="shoulder_cap_ring" link2="upper_arm_base_cap_disc" reason="Never"/>
+    <disable_collisions link1="shoulder_cap_ring" link2="upper_arm_base_cap_ring" reason="Never"/>
+    <disable_collisions link1="shoulder_cap_ring" link2="upper_arm_top_cap_disc" reason="Never"/>
+    <disable_collisions link1="shoulder_cap_ring" link2="upper_arm_top_cap_ring" reason="Never"/>
+    <disable_collisions link1="shoulder_link" link2="upper_arm_base_cap_disc" reason="Adjacent"/>
+    <disable_collisions link1="shoulder_link" link2="upper_arm_base_cap_ring" reason="Adjacent"/>
+    <disable_collisions link1="shoulder_link" link2="upper_arm_link" reason="Adjacent"/>
+    <disable_collisions link1="shoulder_link" link2="upper_arm_top_cap_disc" reason="Never"/>
+    <disable_collisions link1="shoulder_link" link2="upper_arm_top_cap_ring" reason="Never"/>
+    <disable_collisions link1="tool_flange" link2="upper_arm_top_cap_disc" reason="Never"/>
+    <disable_collisions link1="tool_flange" link2="upper_arm_top_cap_ring" reason="Never"/>
+    <disable_collisions link1="tool_flange" link2="wrist_1_cap_disc" reason="Never"/>
+    <disable_collisions link1="tool_flange" link2="wrist_1_cap_ring" reason="Never"/>
+    <disable_collisions link1="tool_flange" link2="wrist_3_cap_disc" reason="Never"/>
+    <disable_collisions link1="tool_flange" link2="wrist_3_cap_ring" reason="Never"/>
+    <disable_collisions link1="tool_flange" link2="wrist_3_link" reason="Adjacent"/>
+    <disable_collisions link1="upper_arm_base_cap_disc" link2="upper_arm_base_cap_ring" reason="Default"/>
+    <disable_collisions link1="upper_arm_base_cap_disc" link2="upper_arm_link" reason="Always"/>
+    <disable_collisions link1="upper_arm_base_cap_disc" link2="upper_arm_top_cap_disc" reason="Never"/>
+    <disable_collisions link1="upper_arm_base_cap_disc" link2="upper_arm_top_cap_ring" reason="Never"/>
+    <disable_collisions link1="upper_arm_base_cap_disc" link2="wrist_1_cap_disc" reason="Never"/>
+    <disable_collisions link1="upper_arm_base_cap_disc" link2="wrist_1_cap_ring" reason="Never"/>
+    <disable_collisions link1="upper_arm_base_cap_ring" link2="upper_arm_link" reason="Always"/>
+    <disable_collisions link1="upper_arm_base_cap_ring" link2="upper_arm_top_cap_disc" reason="Never"/>
+    <disable_collisions link1="upper_arm_base_cap_ring" link2="upper_arm_top_cap_ring" reason="Never"/>
+    <disable_collisions link1="upper_arm_base_cap_ring" link2="wrist_1_cap_disc" reason="Never"/>
+    <disable_collisions link1="upper_arm_base_cap_ring" link2="wrist_1_cap_ring" reason="Never"/>
+    <disable_collisions link1="upper_arm_link" link2="upper_arm_top_cap_disc" reason="Adjacent"/>
+    <disable_collisions link1="upper_arm_link" link2="upper_arm_top_cap_ring" reason="Adjacent"/>
+    <disable_collisions link1="upper_arm_link" link2="wrist_1_cap_disc" reason="Never"/>
+    <disable_collisions link1="upper_arm_top_cap_disc" link2="upper_arm_top_cap_ring" reason="Default"/>
+    <disable_collisions link1="upper_arm_top_cap_disc" link2="wrist_1_cap_disc" reason="Never"/>
+    <disable_collisions link1="upper_arm_top_cap_disc" link2="wrist_1_cap_ring" reason="Never"/>
+    <disable_collisions link1="upper_arm_top_cap_disc" link2="wrist_1_link" reason="Never"/>
+    <disable_collisions link1="upper_arm_top_cap_disc" link2="wrist_2_cap_disc" reason="Never"/>
+    <disable_collisions link1="upper_arm_top_cap_disc" link2="wrist_2_cap_ring" reason="Never"/>
+    <disable_collisions link1="upper_arm_top_cap_disc" link2="wrist_2_link" reason="Never"/>
+    <disable_collisions link1="upper_arm_top_cap_disc" link2="wrist_3_cap_disc" reason="Never"/>
+    <disable_collisions link1="upper_arm_top_cap_disc" link2="wrist_3_cap_ring" reason="Never"/>
+    <disable_collisions link1="upper_arm_top_cap_disc" link2="wrist_3_link" reason="Never"/>
+    <disable_collisions link1="upper_arm_top_cap_ring" link2="wrist_1_cap_disc" reason="Never"/>
+    <disable_collisions link1="upper_arm_top_cap_ring" link2="wrist_1_cap_ring" reason="Never"/>
+    <disable_collisions link1="upper_arm_top_cap_ring" link2="wrist_1_link" reason="Never"/>
+    <disable_collisions link1="upper_arm_top_cap_ring" link2="wrist_2_cap_disc" reason="Never"/>
+    <disable_collisions link1="upper_arm_top_cap_ring" link2="wrist_2_cap_ring" reason="Never"/>
+    <disable_collisions link1="upper_arm_top_cap_ring" link2="wrist_2_link" reason="Never"/>
+    <disable_collisions link1="upper_arm_top_cap_ring" link2="wrist_3_cap_disc" reason="Never"/>
+    <disable_collisions link1="upper_arm_top_cap_ring" link2="wrist_3_cap_ring" reason="Never"/>
+    <disable_collisions link1="upper_arm_top_cap_ring" link2="wrist_3_link" reason="Never"/>
+    <disable_collisions link1="wrist_1_cap_disc" link2="wrist_1_cap_ring" reason="Default"/>
+    <disable_collisions link1="wrist_1_cap_disc" link2="wrist_1_link" reason="Always"/>
+    <disable_collisions link1="wrist_1_cap_disc" link2="wrist_2_cap_disc" reason="Never"/>
+    <disable_collisions link1="wrist_1_cap_disc" link2="wrist_2_cap_ring" reason="Never"/>
+    <disable_collisions link1="wrist_1_cap_disc" link2="wrist_2_link" reason="Never"/>
+    <disable_collisions link1="wrist_1_cap_disc" link2="wrist_3_cap_disc" reason="Never"/>
+    <disable_collisions link1="wrist_1_cap_disc" link2="wrist_3_cap_ring" reason="Never"/>
+    <disable_collisions link1="wrist_1_cap_disc" link2="wrist_3_link" reason="Never"/>
+    <disable_collisions link1="wrist_1_cap_ring" link2="wrist_1_link" reason="Always"/>
+    <disable_collisions link1="wrist_1_cap_ring" link2="wrist_2_cap_disc" reason="Never"/>
+    <disable_collisions link1="wrist_1_cap_ring" link2="wrist_2_cap_ring" reason="Never"/>
+    <disable_collisions link1="wrist_1_cap_ring" link2="wrist_2_link" reason="Never"/>
+    <disable_collisions link1="wrist_1_cap_ring" link2="wrist_3_cap_disc" reason="Never"/>
+    <disable_collisions link1="wrist_1_cap_ring" link2="wrist_3_cap_ring" reason="Never"/>
+    <disable_collisions link1="wrist_1_cap_ring" link2="wrist_3_link" reason="Never"/>
+    <disable_collisions link1="wrist_1_link" link2="wrist_2_cap_disc" reason="Adjacent"/>
+    <disable_collisions link1="wrist_1_link" link2="wrist_2_cap_ring" reason="Adjacent"/>
+    <disable_collisions link1="wrist_1_link" link2="wrist_2_link" reason="Adjacent"/>
+    <disable_collisions link1="wrist_1_link" link2="wrist_3_cap_disc" reason="Never"/>
+    <disable_collisions link1="wrist_1_link" link2="wrist_3_cap_ring" reason="Never"/>
+    <disable_collisions link1="wrist_2_cap_disc" link2="wrist_2_cap_ring" reason="Default"/>
+    <disable_collisions link1="wrist_2_cap_disc" link2="wrist_2_link" reason="Always"/>
+    <disable_collisions link1="wrist_2_cap_disc" link2="wrist_3_cap_disc" reason="Never"/>
+    <disable_collisions link1="wrist_2_cap_disc" link2="wrist_3_cap_ring" reason="Never"/>
+    <disable_collisions link1="wrist_2_cap_ring" link2="wrist_2_link" reason="Always"/>
+    <disable_collisions link1="wrist_2_cap_ring" link2="wrist_3_cap_disc" reason="Never"/>
+    <disable_collisions link1="wrist_2_cap_ring" link2="wrist_3_cap_ring" reason="Never"/>
+    <disable_collisions link1="wrist_2_link" link2="wrist_3_cap_disc" reason="Adjacent"/>
+    <disable_collisions link1="wrist_2_link" link2="wrist_3_cap_ring" reason="Adjacent"/>
+    <disable_collisions link1="wrist_2_link" link2="wrist_3_link" reason="Adjacent"/>
+    <disable_collisions link1="wrist_3_cap_disc" link2="wrist_3_cap_ring" reason="Default"/>
+    <disable_collisions link1="wrist_3_cap_disc" link2="wrist_3_link" reason="Always"/>
+    <disable_collisions link1="wrist_3_cap_ring" link2="wrist_3_link" reason="Always"/>
+
+    <!-- ============================================================
+         DISABLE COLLISIONS — magnetic gripper links
+         Replaces all left_finger_link / right_finger_link entries.
+         magnet_pad_link is fixed below gripper_base_link so both
+         are treated as Adjacent to their parent chain links.
+    ============================================================ -->
+    <disable_collisions link1="tool_flange"       link2="gripper_base_link"  reason="Adjacent"/>
+    <disable_collisions link1="gripper_base_link"  link2="magnet_pad_link"    reason="Adjacent"/>
+    <disable_collisions link1="magnet_pad_link"    link2="tool_flange"        reason="Never"/>
+    <disable_collisions link1="gripper_base_link"  link2="wrist_3_link"       reason="Adjacent"/>
+    <disable_collisions link1="gripper_base_link"  link2="wrist_3_cap_disc"   reason="Never"/>
+    <disable_collisions link1="gripper_base_link"  link2="wrist_3_cap_ring"   reason="Never"/>
+    <disable_collisions link1="gripper_base_link"  link2="wrist_2_link"       reason="Never"/>
+    <disable_collisions link1="gripper_base_link"  link2="wrist_1_link"       reason="Never"/>
+    <disable_collisions link1="magnet_pad_link"    link2="wrist_3_link"       reason="Never"/>
+    <disable_collisions link1="magnet_pad_link"    link2="wrist_3_cap_disc"   reason="Never"/>
+    <disable_collisions link1="magnet_pad_link"    link2="wrist_3_cap_ring"   reason="Never"/>
+    <disable_collisions link1="magnet_pad_link"    link2="wrist_2_link"       reason="Never"/>
+    <disable_collisions link1="magnet_pad_link"    link2="wrist_1_link"       reason="Never"/>
+
+    <!-- ============================================================
+         DISABLE COLLISIONS — camera links
+         camera_link is a small body fixed to gripper_base_link.
+         camera_optical_link is massless/no geometry.
+         All must be disabled so CheckStartStateCollision doesn't
+         abort planning when camera_link touches gripper_base_link.
+    ============================================================ -->
+    <disable_collisions link1="camera_link"         link2="gripper_base_link"  reason="Adjacent"/>
+    <disable_collisions link1="camera_link"         link2="magnet_pad_link"    reason="Never"/>
+    <disable_collisions link1="camera_link"         link2="tool_flange"        reason="Never"/>
+    <disable_collisions link1="camera_link"         link2="wrist_3_link"       reason="Never"/>
+    <disable_collisions link1="camera_link"         link2="wrist_3_cap_disc"   reason="Never"/>
+    <disable_collisions link1="camera_link"         link2="wrist_3_cap_ring"   reason="Never"/>
+    <disable_collisions link1="camera_link"         link2="wrist_2_link"       reason="Never"/>
+    <disable_collisions link1="camera_link"         link2="wrist_1_link"       reason="Never"/>
+    <disable_collisions link1="camera_optical_link" link2="camera_link"        reason="Adjacent"/>
+    <disable_collisions link1="camera_optical_link" link2="gripper_base_link"  reason="Never"/>
+    <disable_collisions link1="camera_optical_link" link2="magnet_pad_link"    reason="Never"/>
+    <disable_collisions link1="camera_optical_link" link2="tool_flange"        reason="Never"/>
+    <disable_collisions link1="camera_optical_link" link2="wrist_3_link"       reason="Never"/>
+
+</robot>
