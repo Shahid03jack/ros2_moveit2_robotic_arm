@@ -1,0 +1,166 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ============================================================
+       ROS2 CONTROL — Industrial 6-DOF Robotic Arm
+       ROS 2 Jazzy + ros2_control + MoveIt 2 ready
+
+       Hardware plugin selection (priority order):
+         use_gazebo=true  → gz_ros2_control/GazeboSimSystem
+         use_gazebo=false
+           use_sim=true   → mock_components/GenericSystem
+           use_sim=false  → robot_arm_hardware/RobotArmHardware
+
+       MAGNETIC GRIPPER UPDATE:
+         left_finger_joint  — REMOVED (no fingers)
+         right_finger_joint — REMOVED (no fingers)
+         The gripper block is gone entirely. The single ros2_control
+         block now manages only the 6 arm joints. Box attach/detach
+         is handled by the Gazebo DetachableJoint plugin — zero
+         ros2_control involvement.
+  ============================================================ -->
+
+  <xacro:macro name="ros2_control_block" params="name use_sim:=true use_gazebo:=false">
+
+    <ros2_control name="${name}" type="system">
+
+      <!-- ======================================================
+           HARDWARE PLUGIN
+      ====================================================== -->
+      <hardware>
+
+        <xacro:if value="${use_gazebo}">
+          <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+        </xacro:if>
+
+        <xacro:unless value="${use_gazebo}">
+          <xacro:if value="${use_sim}">
+            <plugin>mock_components/GenericSystem</plugin>
+            <param name="fake_sensor_commands">false</param>
+            <param name="state_following_offset">0.0</param>
+          </xacro:if>
+
+          <xacro:unless value="${use_sim}">
+            <plugin>robot_arm_hardware/RobotArmHardware</plugin>
+            <param name="serial_port">/dev/ttyUSB0</param>
+            <param name="baud_rate">115200</param>
+            <param name="timeout_ms">1000</param>
+          </xacro:unless>
+        </xacro:unless>
+
+      </hardware>
+
+      <!-- ======================================================
+           JOINT 1 — Base Rotation
+      ====================================================== -->
+      <joint name="joint_1">
+        <command_interface name="position">
+          <param name="min">${-2.0 * pi}</param>
+          <param name="max">${ 2.0 * pi}</param>
+        </command_interface>
+        <state_interface name="position">
+          <param name="initial_value">0.0</param>
+        </state_interface>
+        <state_interface name="velocity">
+          <param name="initial_value">0.0</param>
+        </state_interface>
+      </joint>
+
+      <!-- ======================================================
+           JOINT 2 — Shoulder Pitch
+      ====================================================== -->
+      <joint name="joint_2">
+        <command_interface name="position">
+          <param name="min">${-pi}</param>
+          <param name="max">${0.5 * pi}</param>
+        </command_interface>
+        <state_interface name="position">
+          <param name="initial_value">0.123</param>
+        </state_interface>
+        <state_interface name="velocity">
+          <param name="initial_value">0.0</param>
+        </state_interface>
+      </joint>
+
+      <!-- ======================================================
+           JOINT 3 — Elbow Pitch
+      ====================================================== -->
+      <joint name="joint_3">
+        <command_interface name="position">
+          <param name="min">${-0.944 * pi}</param>
+          <param name="max">${ 0.944 * pi}</param>
+        </command_interface>
+        <state_interface name="position">
+          <param name="initial_value">0.259</param>
+        </state_interface>
+        <state_interface name="velocity">
+          <param name="initial_value">0.0</param>
+        </state_interface>
+      </joint>
+
+      <!-- ======================================================
+           JOINT 4 — Wrist 1 Pitch
+      ====================================================== -->
+      <joint name="joint_4">
+        <command_interface name="position">
+          <param name="min">${-2.0 * pi}</param>
+          <param name="max">${ 2.0 * pi}</param>
+        </command_interface>
+        <state_interface name="position">
+          <param name="initial_value">0.891</param>
+        </state_interface>
+        <state_interface name="velocity">
+          <param name="initial_value">0.0</param>
+        </state_interface>
+      </joint>
+
+      <!-- ======================================================
+           JOINT 5 — Wrist 2 Yaw
+      ====================================================== -->
+      <joint name="joint_5">
+        <command_interface name="position">
+          <param name="min">${-2.0 * pi}</param>
+          <param name="max">${ 2.0 * pi}</param>
+        </command_interface>
+        <state_interface name="position">
+          <param name="initial_value">-3.064</param>
+        </state_interface>
+        <state_interface name="velocity">
+          <param name="initial_value">0.0</param>
+        </state_interface>
+      </joint>
+
+      <!-- ======================================================
+           JOINT 6 — Wrist 3 Roll
+      ====================================================== -->
+      <joint name="joint_6">
+        <command_interface name="position">
+          <param name="min">${-2.0 * pi}</param>
+          <param name="max">${ 2.0 * pi}</param>
+        </command_interface>
+        <state_interface name="position">
+          <param name="initial_value">-0.708</param>
+        </state_interface>
+        <state_interface name="velocity">
+          <param name="initial_value">0.0</param>
+        </state_interface>
+      </joint>
+
+      <!-- NOTE: No gripper joints here.
+           Magnetic gripper has no actuated joints.
+           flange_to_gripper and gripper_to_magnet are both fixed
+           joints — ros2_control ignores fixed joints automatically. -->
+
+    </ros2_control>
+
+  </xacro:macro>
+
+  <!-- ============================================================
+       INSTANTIATE
+  ============================================================ -->
+  <xacro:ros2_control_block
+    name="robot_arm"
+    use_sim="$(arg use_sim)"
+    use_gazebo="$(arg use_gazebo)"/>
+
+</robot>

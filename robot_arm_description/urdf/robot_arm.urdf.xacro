@@ -1,0 +1,81 @@
+<?xml version="1.0"?>
+<robot name="robot_arm" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ============================================================
+       MASTER XACRO — Industrial 6-DOF Robotic Arm + Gripper
+       ROS 2 Jazzy + MoveIt 2 + Gazebo Harmonic
+
+       File structure:
+         robot_arm.urdf.xacro        ← you are here
+           ├── materials.xacro
+           ├── links.xacro           ← includes world link + world_fixed joint
+           ├── joints.xacro
+           ├── transmissions.xacro
+           ├── ros2_control.xacro
+           ├── gazebo.xacro
+           └── gripper/
+               └── parallel_gripper.xacro  ← Phase 8 gripper
+                     ├── gripper_links.xacro
+                     └── gripper_joints.xacro
+
+       Gripper attaches at:
+         tool_flange → flange_to_gripper (fixed) → gripper_base_link
+                                                        ├── left_finger_link
+                                                        └── right_finger_link
+  ============================================================ -->
+
+  <!-- ============================================================
+       CONSTANTS
+  ============================================================ 
+  <xacro:property name="pi" value="3.14159265358979"/> -->
+
+  <!-- ============================================================
+       ARGUMENTS
+  ============================================================ -->
+  <xacro:arg name="use_sim"     default="true"/>
+  <xacro:arg name="use_gazebo"  default="false"/>
+  <xacro:arg name="use_camera"  default="false"/>
+  <xacro:arg name="prefix"      default=""/>
+
+  <!-- ============================================================
+       INCLUDES — order matters:
+         1. materials  (no dependencies)
+         2. links      (depends on materials)
+         3. joints     (depends on links)
+         4. trans      (depends on joints)
+         5. ros2_ctrl  (depends on joints)
+         6. gazebo     (depends on everything above)
+         7. gripper    (depends on tool_flange from links/joints)
+  ============================================================ -->
+
+  <!-- 1. Materials -->
+  <xacro:include filename="$(find robot_arm_description)/urdf/materials.xacro"/>
+
+  <!-- 2. Links (includes world link + world_fixed joint) -->
+  <xacro:include filename="$(find robot_arm_description)/urdf/links.xacro"/>
+
+  <!-- 3. Joints -->
+  <xacro:include filename="$(find robot_arm_description)/urdf/joints.xacro"/>
+
+  <!-- 4. Transmissions -->
+  <xacro:include filename="$(find robot_arm_description)/urdf/transmissions.xacro"/>
+
+  <!-- 5. ROS2 Control -->
+  <xacro:include filename="$(find robot_arm_description)/urdf/ros2_control.xacro"/>
+
+  <!-- 6. Gazebo (only when spawning in Gazebo) -->
+  <xacro:if value="$(arg use_gazebo)">
+    <xacro:include filename="$(find robot_arm_description)/urdf/gazebo.xacro"/>
+  </xacro:if>
+
+  <!-- 7. Parallel Gripper 
+       Attaches to tool_flange via flange_to_gripper fixed joint.
+       Includes:
+         - gripper_links.xacro   (base + fingers)
+         - gripper_joints.xacro  (fixed + prismatic + mimic)
+         - ros2_control block    (left_finger_joint interface)
+         - Gazebo properties     (friction for grip)
+  -->
+  <xacro:include filename="$(find robot_arm_description)/urdf/gripper/parallel_gripper.xacro"/>
+
+</robot>

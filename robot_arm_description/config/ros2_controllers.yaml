@@ -1,0 +1,122 @@
+# ============================================================
+# ROS2 CONTROLLERS — robot_arm_description/config/
+# Read by gz_ros2_control plugin at Gazebo startup.
+#
+# MAGNETIC GRIPPER UPDATE:
+#   gripper_controller       — REMOVED (no finger joints)
+#   left_finger_joint        — REMOVED from broadcaster
+#   right_finger_joint       — REMOVED from broadcaster
+#   Only arm_controller remains. Box attach/detach handled
+#   by Gazebo DetachableJoint plugin via ROS topic.
+#
+# PID GAINS — computed from actual URDF masses:
+#   joint_1 carries 12.1 kg total (whole arm + box)
+#   joint_2 carries  9.6 kg
+#   joint_3 carries  6.1 kg
+#   joint_4 carries  3.8 kg  (effort limit only 28 Nm!)
+#   joint_5 carries  2.8 kg  (effort limit only 28 Nm!)
+#   joint_6 carries  1.9 kg  (effort limit only 28 Nm!)
+#
+#   Gains scaled to effort limits:
+#     joints 1-3: effort 150 Nm → higher P allowed
+#     joints 4-6: effort  28 Nm → P must stay LOW or motor saturates
+#
+#   D (damping) is what kills oscillation during carry.
+#   Scaled with URDF joint damping values from joints.xacro.
+# ============================================================
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+joint_state_broadcaster:
+  ros__parameters:
+    joints:
+      - joint_1
+      - joint_2
+      - joint_3
+      - joint_4
+      - joint_5
+      - joint_6
+    interfaces:
+      - position
+      - velocity
+
+arm_controller:
+  ros__parameters:
+    joints:
+      - joint_1
+      - joint_2
+      - joint_3
+      - joint_4
+      - joint_5
+      - joint_6
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    allow_nonzero_velocity_at_trajectory_end: true
+    constraints:
+      goal_time: 5.0
+      stopped_velocity_tolerance: 0.05
+      joint_1: { goal: 0.1, trajectory: 0.3 }
+      joint_2: { goal: 0.1, trajectory: 0.3 }
+      joint_3: { goal: 0.1, trajectory: 0.3 }
+      joint_4: { goal: 0.1, trajectory: 0.3 }
+      joint_5: { goal: 0.1, trajectory: 0.3 }
+      joint_6: { goal: 0.1, trajectory: 0.3 }
+
+    # ============================================================
+    # PID GAINS — computed from URDF masses + effort limits
+    #
+    # RULE: P must never cause torque demand > effort limit.
+    #   joints 1-3: effort=150 Nm → P up to ~400 safe
+    #   joints 4-6: effort= 28 Nm → P must stay under ~25
+    #
+    # D = damping gain — this is what kills the shaking.
+    #   Scaled proportionally to URDF joint damping values.
+    #   joints 1-2: URDF damping=0.8 → higher D safe
+    #   joint  3:   URDF damping=0.5 → medium D
+    #   joints 4-6: URDF damping=0.3 → lower D
+    #
+    # IF JOINT STILL SHAKES: double that joint's D only.
+    # IF JOINT OVERSHOOTS:   reduce that joint's P by 20%.
+    # IF JOINT IS SLUGGISH:  increase that joint's P by 20%.
+    # ============================================================
+    gains:
+      joint_1:
+        p: 375.0
+        i: 5.0
+        d: 45.0
+        i_clamp: 12.0
+      joint_2:
+        p: 295.0
+        i: 4.0
+        d: 35.0
+        i_clamp: 12.0
+      joint_3:
+        p: 187.0
+        i: 3.0
+        d: 14.0
+        i_clamp: 12.0
+      joint_4:
+        p: 22.0
+        i: 0.3
+        d: 2.5     # doubled — wrist rings after task ends
+        i_clamp: 2.2
+      joint_5:
+        p: 16.0
+        i: 0.2
+        d: 2.0     # doubled — wrist rings after task ends
+        i_clamp: 2.2
+      joint_6:
+        p: 11.0
+        i: 0.2
+        d: 1.5     # doubled — gripper end has least damping
+        i_clamp: 2.2

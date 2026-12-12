@@ -1,0 +1,353 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ============================================================
+       GAZEBO — Industrial 6-DOF Robotic Arm
+       ROS 2 Jazzy + Gazebo Harmonic
+
+       Includes:
+         - ros2_control Gazebo plugin (GazeboSystem)
+         - Joint state broadcaster
+         - Material / surface properties per link
+         - Friction + contact coefficients
+         - Self collision disabled (performance)
+         - Camera sensor on camera_link (gripper-mounted)
+  ============================================================ -->
+
+  <!-- ============================================================
+       GAZEBO ROS2 CONTROL PLUGIN
+       Bridges Gazebo physics ↔ ros2_control hardware interface
+
+       NOTE: NO <ros><namespace> here — keeps CM at /controller_manager
+             and reads robot_description from /robot_description.
+             A namespaced plugin causes a second CM under /robot_arm
+             which conflicts with the spawners.
+  ============================================================ -->
+  <gazebo>
+    <plugin filename="gz_ros2_control-system"
+            name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find robot_arm_description)/config/ros2_controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+
+  <!-- ============================================================
+       LINK SURFACE PROPERTIES MACRO
+       mu1/mu2 : Coulomb friction coefficients
+       kp/kd   : contact stiffness / damping
+  ============================================================ -->
+  <xacro:macro name="gazebo_link_surface" params="link_name mu1 mu2 kp kd material_script">
+    <gazebo reference="${link_name}">
+      <material>${material_script}</material>
+      <surface>
+        <friction>
+          <ode>
+            <mu>${mu1}</mu>
+            <mu2>${mu2}</mu2>
+            <fdir1>0 0 1</fdir1>
+            <slip1>0.0</slip1>
+            <slip2>0.0</slip2>
+          </ode>
+          <torsional>
+            <coefficient>0.001</coefficient>
+            <use_patch_radius>false</use_patch_radius>
+            <patch_radius>0.0</patch_radius>
+          </torsional>
+        </friction>
+        <contact>
+          <ode>
+            <kp>${kp}</kp>
+            <kd>${kd}</kd>
+            <max_vel>0.01</max_vel>
+            <min_depth>0.001</min_depth>
+          </ode>
+        </contact>
+      </surface>
+      <self_collide>false</self_collide>
+    </gazebo>
+  </xacro:macro>
+
+  <!-- ============================================================
+       BASE LINK — Heavy cast base
+       High friction (bolted to ground)
+  ============================================================ -->
+  <xacro:gazebo_link_surface
+    link_name="base_link"
+    mu1="1.0" mu2="1.0"
+    kp="1e6"  kd="1.0"
+    material_script="Gazebo/DarkGrey"/>
+
+  <!-- ============================================================
+       SHOULDER LINK
+  ============================================================ -->
+  <xacro:gazebo_link_surface
+    link_name="shoulder_link"
+    mu1="0.6" mu2="0.6"
+    kp="1e5"  kd="1.0"
+    material_script="Gazebo/Grey"/>
+
+  <!-- ============================================================
+       UPPER ARM LINK
+  ============================================================ -->
+  <xacro:gazebo_link_surface
+    link_name="upper_arm_link"
+    mu1="0.6" mu2="0.6"
+    kp="1e5"  kd="1.0"
+    material_script="Gazebo/Orange"/>
+
+  <!-- ============================================================
+       FOREARM LINK
+  ============================================================ -->
+  <xacro:gazebo_link_surface
+    link_name="forearm_link"
+    mu1="0.6" mu2="0.6"
+    kp="1e5"  kd="1.0"
+    material_script="Gazebo/Orange"/>
+
+  <!-- ============================================================
+       WRIST 1 LINK
+  ============================================================ -->
+  <xacro:gazebo_link_surface
+    link_name="wrist_1_link"
+    mu1="0.4" mu2="0.4"
+    kp="1e5"  kd="0.5"
+    material_script="Gazebo/Grey"/>
+
+  <!-- ============================================================
+       WRIST 2 LINK
+  ============================================================ -->
+  <xacro:gazebo_link_surface
+    link_name="wrist_2_link"
+    mu1="0.4" mu2="0.4"
+    kp="1e5"  kd="0.5"
+    material_script="Gazebo/Grey"/>
+
+  <!-- ============================================================
+       WRIST 3 LINK
+  ============================================================ -->
+  <xacro:gazebo_link_surface
+    link_name="wrist_3_link"
+    mu1="0.4" mu2="0.4"
+    kp="1e5"  kd="0.5"
+    material_script="Gazebo/Grey"/>
+
+  <!-- ============================================================
+       TOOL FLANGE
+       Low friction — smooth metal contact
+  ============================================================ -->
+  <xacro:gazebo_link_surface
+    link_name="tool_flange"
+    mu1="0.3" mu2="0.3"
+    kp="1e5"  kd="0.1"
+    material_script="Gazebo/Silver"/>
+
+  <!-- ============================================================
+       JOINT CAP SURFACES
+       All caps — low friction metallic surface
+  ============================================================ -->
+  <xacro:gazebo_link_surface
+    link_name="shoulder_cap_ring"
+    mu1="0.3" mu2="0.3"
+    kp="1e5"  kd="0.1"
+    material_script="Gazebo/Grey"/>
+
+  <xacro:gazebo_link_surface
+    link_name="shoulder_cap_disc"
+    mu1="0.3" mu2="0.3"
+    kp="1e5"  kd="0.1"
+    material_script="Gazebo/Silver"/>
+
+  <xacro:gazebo_link_surface
+    link_name="upper_arm_base_cap_ring"
+    mu1="0.3" mu2="0.3"
+    kp="1e5"  kd="0.1"
+    material_script="Gazebo/Grey"/>
+
+  <xacro:gazebo_link_surface
+    link_name="upper_arm_base_cap_disc"
+    mu1="0.3" mu2="0.3"
+    kp="1e5"  kd="0.1"
+    material_script="Gazebo/Silver"/>
+
+  <xacro:gazebo_link_surface
+    link_name="upper_arm_top_cap_ring"
+    mu1="0.3" mu2="0.3"
+    kp="1e5"  kd="0.1"
+    material_script="Gazebo/Grey"/>
+
+  <xacro:gazebo_link_surface
+    link_name="upper_arm_top_cap_disc"
+    mu1="0.3" mu2="0.3"
+    kp="1e5"  kd="0.1"
+    material_script="Gazebo/Silver"/>
+
+  <xacro:gazebo_link_surface
+    link_name="forearm_base_cap_ring"
+    mu1="0.3" mu2="0.3"
+    kp="1e5"  kd="0.1"
+    material_script="Gazebo/Grey"/>
+
+  <xacro:gazebo_link_surface
+    link_name="forearm_base_cap_disc"
+    mu1="0.3" mu2="0.3"
+    kp="1e5"  kd="0.1"
+    material_script="Gazebo/Silver"/>
+
+  <xacro:gazebo_link_surface
+    link_name="forearm_top_cap_ring"
+    mu1="0.3" mu2="0.3"
+    kp="1e5"  kd="0.1"
+    material_script="Gazebo/Grey"/>
+
+  <xacro:gazebo_link_surface
+    link_name="forearm_top_cap_disc"
+    mu1="0.3" mu2="0.3"
+    kp="1e5"  kd="0.1"
+    material_script="Gazebo/Silver"/>
+
+  <xacro:gazebo_link_surface
+    link_name="wrist_1_cap_ring"
+    mu1="0.3" mu2="0.3"
+    kp="1e5"  kd="0.1"
+    material_script="Gazebo/Grey"/>
+
+  <xacro:gazebo_link_surface
+    link_name="wrist_1_cap_disc"
+    mu1="0.3" mu2="0.3"
+    kp="1e5"  kd="0.1"
+    material_script="Gazebo/Silver"/>
+
+  <xacro:gazebo_link_surface
+    link_name="wrist_2_cap_ring"
+    mu1="0.3" mu2="0.3"
+    kp="1e5"  kd="0.1"
+    material_script="Gazebo/Grey"/>
+
+  <xacro:gazebo_link_surface
+    link_name="wrist_2_cap_disc"
+    mu1="0.3" mu2="0.3"
+    kp="1e5"  kd="0.1"
+    material_script="Gazebo/Silver"/>
+
+  <xacro:gazebo_link_surface
+    link_name="wrist_3_cap_ring"
+    mu1="0.3" mu2="0.3"
+    kp="1e5"  kd="0.1"
+    material_script="Gazebo/Grey"/>
+
+  <xacro:gazebo_link_surface
+    link_name="wrist_3_cap_disc"
+    mu1="0.3" mu2="0.3"
+    kp="1e5"  kd="0.1"
+    material_script="Gazebo/Silver"/>
+
+  <!-- ============================================================
+       GAZEBO JOINT PROPERTIES
+  ============================================================ -->
+  <gazebo reference="joint_1">
+    <provideFeedback>true</provideFeedback>
+    <implicitSpringDamper>true</implicitSpringDamper>
+  </gazebo>
+
+  <gazebo reference="joint_2">
+    <provideFeedback>true</provideFeedback>
+    <implicitSpringDamper>true</implicitSpringDamper>
+  </gazebo>
+
+  <gazebo reference="joint_3">
+    <provideFeedback>true</provideFeedback>
+    <implicitSpringDamper>true</implicitSpringDamper>
+  </gazebo>
+
+  <gazebo reference="joint_4">
+    <provideFeedback>true</provideFeedback>
+    <implicitSpringDamper>true</implicitSpringDamper>
+  </gazebo>
+
+  <gazebo reference="joint_5">
+    <provideFeedback>true</provideFeedback>
+    <implicitSpringDamper>true</implicitSpringDamper>
+  </gazebo>
+
+  <gazebo reference="joint_6">
+    <provideFeedback>true</provideFeedback>
+    <implicitSpringDamper>true</implicitSpringDamper>
+  </gazebo>
+
+  <!-- ============================================================
+       GRIPPER CAMERA SENSOR — Gazebo Harmonic (gz-sim 8)
+       Attached to camera_link (defined in gripper_links.xacro,
+       jointed in gripper_joints.xacro).
+
+       HOW IT WORKS IN GAZEBO HARMONIC:
+         - gz-sim-sensors-system (loaded in robot_arm_world.sdf)
+           handles ALL camera rendering automatically.
+         - There is NO separate per-sensor plugin for camera in
+           Gazebo Harmonic. The old gz-sim-camera-system plugin
+           filename does NOT exist as a loadable .so — using it
+           causes silent sensor init failure = zero image output.
+         - Topic name is set via <topic> directly on <sensor>.
+         - camera_info topic is auto-derived as <topic>_info
+           → /gripper_camera/image_info (bridged separately).
+
+       GZ Transport topics published:
+         /gripper_camera/image       (gz.msgs.Image,      30 Hz)
+         /gripper_camera/camera_info (gz.msgs.CameraInfo, 30 Hz)
+
+       Bridged to ROS in bringup.launch.py:
+         /gripper_camera/image_raw   (sensor_msgs/Image)
+         /gripper_camera/camera_info (sensor_msgs/CameraInfo)
+
+       Specs:
+         Resolution : 640 x 480
+         FOV        : 1.7 rad (about 97 deg horizontal)
+         Rate       : 30 Hz
+         Clip near  : 0.01 m  (1 cm — close enough to see box)
+         Clip far   : 5.0 m   (covers full table workspace)
+         Noise      : gaussian 0.007 stddev (realistic camera noise)
+  ============================================================ -->
+  <gazebo reference="camera_link">
+    <sensor name="gripper_camera" type="camera">
+      <topic>/gripper_camera/image</topic>
+      <always_on>true</always_on>
+      <update_rate>30.0</update_rate>
+      <visualize>true</visualize>
+      <camera name="gripper_camera">
+        <horizontal_fov>1.7</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.01</near>
+          <far>5.0</far>
+        </clip>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.007</stddev>
+        </noise>
+      </camera>
+    </sensor>
+  </gazebo>
+
+  <!-- ============================================================
+       MAGNETIC GRIPPER — DetachableJoint Plugin
+       Must live here (inside robot_arm model via URDF) so the plugin
+       is attached to the robot_arm model entity in Gazebo.
+       attach_topic / detach_topic bridged via ros_gz_bridge.
+  ============================================================ -->
+  <gazebo>
+    <plugin
+      filename="gz-sim-detachable-joint-system"
+      name="gz::sim::systems::DetachableJoint">
+      <parent_link>magnet_pad_link</parent_link>
+      <child_model>box_red</child_model>
+      <child_link>box_link</child_link>
+      <attach_topic>/gripper_box_red_joint/attach</attach_topic>
+      <detach_topic>/gripper_box_red_joint/detach</detach_topic>
+      <suppress_child_warning>true</suppress_child_warning>
+    </plugin>
+  </gazebo>
+
+</robot>

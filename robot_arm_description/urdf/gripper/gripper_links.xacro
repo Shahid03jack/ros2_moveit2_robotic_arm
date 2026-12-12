@@ -1,0 +1,124 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ============================================================
+       GRIPPER LINKS — Magnetic Gripper + Side-Mounted Camera
+       robot_arm_description/urdf/gripper/gripper_links.xacro
+  ============================================================ -->
+
+  <!-- NO COLLISION SHAPES on gripper_base_link / magnet_pad_link / camera_link (on purpose).
+       The magnet holds the box with a Gazebo DetachableJoint (rigid weld). If the gripper
+       also has collision shapes touching the box, weld + contact fight each other every
+       physics step = permanent vibration. Visuals and inertia are unchanged.
+       To restore collisions, copy the <collision> blocks back from the visuals. -->
+
+  <xacro:macro name="inertia_box_gripper" params="mass x y z">
+    <inertial>
+      <mass value="${mass}"/>
+      <inertia
+        ixx="${(1.0/12.0)*mass*(y*y + z*z)}"
+        ixy="0.0" ixz="0.0"
+        iyy="${(1.0/12.0)*mass*(x*x + z*z)}"
+        iyz="0.0"
+        izz="${(1.0/12.0)*mass*(x*x + y*y)}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- ============================================================
+       GRIPPER BASE LINK
+  ============================================================ -->
+  <link name="gripper_base_link">
+
+    <visual>
+      <origin xyz="0 0 -0.010" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.070 0.070 0.020"/>
+      </geometry>
+      <material name="joint_housing_dark"/>
+    </visual>
+
+    <visual>
+      <origin xyz="0 0 -0.001" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.030" length="0.003"/>
+      </geometry>
+      <material name="flange_steel"/>
+    </visual>
+
+
+    <xacro:inertia_box_gripper mass="0.35" x="0.070" y="0.070" z="0.020"/>
+  </link>
+
+  <!-- ============================================================
+       MAGNET PAD LINK
+  ============================================================ -->
+  <link name="magnet_pad_link">
+
+    <visual>
+      <origin xyz="0 0 -0.005" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.080 0.080 0.010"/>
+      </geometry>
+      <material name="joint_housing_dark"/>
+    </visual>
+
+    <visual>
+      <origin xyz="0 0 -0.010" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.025" length="0.001"/>
+      </geometry>
+      <material name="Gazebo/Red"/>
+    </visual>
+
+
+    <xacro:inertia_box_gripper mass="0.15" x="0.080" y="0.080" z="0.010"/>
+  </link>
+
+  <!-- ============================================================
+       CAMERA LINK
+       Small BLACK camera (10 x 20 x 20 mm) bolted to the side of the
+       magnet pad. Its +X axis is the viewing direction (ROS convention),
+       and joint 3 aligns that +X with the magnet face normal, so the
+       lens and the magnet look the same way and sit in the same plane.
+
+       Local layout (+X = forward / out of the lens):
+         body  : x -0.005 .. +0.005
+         lens  : x +0.005 .. +0.008   (front tip at x = 0.008)
+  ============================================================ -->
+  <material name="camera_black">
+    <color rgba="0.02 0.02 0.02 1.0"/>
+  </material>
+
+  <link name="camera_link">
+
+    <!-- Camera body: thin along X (viewing axis) -->
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.010 0.020 0.020"/>
+      </geometry>
+      <material name="camera_black"/>
+    </visual>
+
+    <!-- Lens: cylinder axis along +X (cylinder default axis is Z, so pitch 90 deg) -->
+    <visual>
+      <origin xyz="0.0065 0 0" rpy="0 ${pi/2} 0"/>
+      <geometry>
+        <cylinder radius="0.0045" length="0.003"/>
+      </geometry>
+      <material name="camera_black"/>
+    </visual>
+
+    <!-- No <collision> on purpose: the camera sits at the magnet face level,
+         so a collision box here touches the picked box (welded by the
+         DetachableJoint) and causes permanent vibration. -->
+
+    <xacro:inertia_box_gripper mass="0.03" x="0.010" y="0.020" z="0.020"/>
+  </link>
+
+  <!-- ============================================================
+       CAMERA OPTICAL LINK
+  ============================================================ -->
+  <link name="camera_optical_link"/>
+
+</robot>

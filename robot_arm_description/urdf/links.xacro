@@ -1,0 +1,458 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ============================================================
+       LINKS — Industrial 6-DOF Robotic Arm
+       UR5/KUKA-style | Reach: 850mm | Payload: 5kg
+       Each revolute joint has:
+         - Main structural link
+         - Joint cap disc (silver aluminum face)
+         - Joint cap ring (anodized dark ring around disc)
+  ============================================================ -->
+
+  <!-- ========================
+       INERTIA MACROS
+  ======================== -->
+
+  <!-- Solid cylinder inertia -->
+  <xacro:macro name="inertia_cylinder" params="mass r l">
+    <inertial>
+      <mass value="${mass}"/>
+      <inertia
+        ixx="${(1.0/12.0)*mass*(3*r*r + l*l)}"
+        ixy="0.0" ixz="0.0"
+        iyy="${(1.0/12.0)*mass*(3*r*r + l*l)}"
+        iyz="0.0"
+        izz="${0.5*mass*r*r}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- Solid box inertia -->
+  <xacro:macro name="inertia_box" params="mass x y z">
+    <inertial>
+      <mass value="${mass}"/>
+      <inertia
+        ixx="${(1.0/12.0)*mass*(y*y + z*z)}"
+        ixy="0.0" ixz="0.0"
+        iyy="${(1.0/12.0)*mass*(x*x + z*z)}"
+        iyz="0.0"
+        izz="${(1.0/12.0)*mass*(x*x + y*y)}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- ========================
+       JOINT CAP MACRO
+       Realistic two-part cap:
+         - Silver aluminium disc face
+         - Dark anodized outer ring
+  ======================== -->
+  <xacro:macro name="joint_cap" params="name radius">
+
+    <!-- Outer anodized ring -->
+    <link name="${name}_cap_ring">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="${radius}" length="0.012"/>
+        </geometry>
+        <material name="joint_cap_ring"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="${radius}" length="0.012"/>
+        </geometry>
+      </collision>
+      <xacro:inertia_cylinder mass="0.05" r="${radius}" l="0.012"/>
+    </link>
+
+    <!-- Inner silver disc face -->
+    <link name="${name}_cap_disc">
+      <visual>
+        <origin xyz="0 0 0.002" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="${radius * 0.78}" length="0.008"/>
+        </geometry>
+        <material name="joint_cap_silver"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0.002" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="${radius * 0.78}" length="0.008"/>
+        </geometry>
+      </collision>
+      <xacro:inertia_cylinder mass="0.03" r="${radius * 0.78}" l="0.008"/>
+    </link>
+
+  </xacro:macro>
+
+
+  <!-- ========================
+       WORLD LINK + FIXED JOINT
+       Locks base_link to world frame
+       so arm never falls regardless
+       of collision or controller forces
+  ======================== -->
+  <link name="world"/>
+
+  <joint name="world_fixed" type="fixed">
+    <parent link="world"/>
+    <child  link="base_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ========================
+       BASE LINK
+       Heavy cast iron mounting base
+       Diameter: 160mm | Height: 89mm
+  ======================== -->
+  <link name="base_link">
+    <visual>
+      <!-- Main base cylinder -->
+      <origin xyz="0 0 0.0445" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.080" length="0.089"/>
+      </geometry>
+      <material name="base_black"/>
+    </visual>
+    <visual>
+      <!-- Base flange plate -->
+      <origin xyz="0 0 0.006" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.100" length="0.012"/>
+      </geometry>
+      <material name="bolt_metal"/>
+    </visual>
+    <visual>
+      <!-- Safety yellow band -->
+      <origin xyz="0 0 0.055" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.0815" length="0.010"/>
+      </geometry>
+      <material name="safety_yellow"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.0445" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.080" length="0.089"/>
+      </geometry>
+    </collision>
+    <xacro:inertia_cylinder mass="50.0" r="0.080" l="0.089"/>
+  </link>
+
+  <!-- ========================
+       SHOULDER LINK (Link 1)
+       Base rotation housing
+       Diameter: 130mm | Height: 100mm
+  ======================== -->
+  <link name="shoulder_link">
+    <visual>
+      <!-- Main shoulder housing cylinder -->
+      <origin xyz="0 0 0.050" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.065" length="0.100"/>
+      </geometry>
+      <material name="joint_housing_dark"/>
+    </visual>
+    <visual>
+      <!-- Orange body cap on top -->
+      <origin xyz="0 0 0.096" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.060" length="0.010"/>
+      </geometry>
+      <material name="arm_orange"/>
+    </visual>
+    <visual>
+      <!-- Sensor encoder ring -->
+      <origin xyz="0 0 0.018" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.067" length="0.008"/>
+      </geometry>
+      <material name="sensor_white"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.050" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.065" length="0.100"/>
+      </geometry>
+    </collision>
+    <xacro:inertia_cylinder mass="2.5" r="0.065" l="0.100"/>
+  </link>
+
+  <!-- Joint cap for shoulder (joint_1) -->
+  <xacro:joint_cap name="shoulder" radius="0.060"/>
+
+  <!-- ========================
+       UPPER ARM LINK (Link 2)
+       Long orange structural arm
+       Length: 425mm
+  ======================== -->
+  <link name="upper_arm_link">
+    <visual>
+      <!-- Main upper arm tube — orange body -->
+      <origin xyz="0 0 0.2125" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.038" length="0.425"/>
+      </geometry>
+      <material name="arm_orange"/>
+    </visual>
+    <visual>
+      <!-- Dark joint housing at base of upper arm -->
+      <origin xyz="0 0 0.032" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.052" length="0.064"/>
+      </geometry>
+      <material name="joint_housing_dark"/>
+    </visual>
+    <visual>
+      <!-- Safety yellow band mid-arm -->
+      <origin xyz="0 0 0.200" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.0395" length="0.010"/>
+      </geometry>
+      <material name="safety_yellow"/>
+    </visual>
+    <visual>
+      <!-- Dark joint housing at top of upper arm -->
+      <origin xyz="0 0 0.393" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.052" length="0.064"/>
+      </geometry>
+      <material name="joint_housing_dark"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.2125" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.038" length="0.425"/>
+      </geometry>
+    </collision>
+    <xacro:inertia_cylinder mass="3.42" r="0.038" l="0.425"/>
+  </link>
+
+  <!-- Joint caps for upper arm (joint_2 both sides) -->
+  <xacro:joint_cap name="upper_arm_base" radius="0.050"/>
+  <xacro:joint_cap name="upper_arm_top"  radius="0.050"/>
+
+  <!-- ========================
+       FOREARM LINK (Link 3)
+       Slightly slimmer arm segment
+       Length: 392mm
+  ======================== -->
+  <link name="forearm_link">
+    <visual>
+      <!-- Main forearm tube — orange body -->
+      <origin xyz="0 0 0.196" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.033" length="0.392"/>
+      </geometry>
+      <material name="arm_orange"/>
+    </visual>
+    <visual>
+      <!-- Dark housing at forearm base -->
+      <origin xyz="0 0 0.028" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.046" length="0.056"/>
+      </geometry>
+      <material name="joint_housing_dark"/>
+    </visual>
+    <visual>
+      <!-- Safety band -->
+      <origin xyz="0 0 0.185" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.0345" length="0.010"/>
+      </geometry>
+      <material name="safety_yellow"/>
+    </visual>
+    <visual>
+      <!-- Dark housing at forearm top -->
+      <origin xyz="0 0 0.364" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.046" length="0.056"/>
+      </geometry>
+      <material name="joint_housing_dark"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.196" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.033" length="0.392"/>
+      </geometry>
+    </collision>
+    <xacro:inertia_cylinder mass="2.20" r="0.033" l="0.392"/>
+  </link>
+
+  <!-- Joint caps for forearm (joint_3 both sides) -->
+  <xacro:joint_cap name="forearm_base" radius="0.044"/>
+  <xacro:joint_cap name="forearm_top"  radius="0.044"/>
+
+  <!-- ========================
+       WRIST 1 LINK (Link 4)
+       First wrist segment
+       Length: 82mm
+  ======================== -->
+  <link name="wrist_1_link">
+    <visual>
+      <!-- Wrist 1 housing -->
+      <origin xyz="0 0 0.041" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.030" length="0.082"/>
+      </geometry>
+      <material name="joint_housing_dark"/>
+    </visual>
+    <visual>
+      <!-- Orange accent band -->
+      <origin xyz="0 0 0.058" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.0315" length="0.008"/>
+      </geometry>
+      <material name="arm_orange"/>
+    </visual>
+    <visual>
+      <!-- Sensor ring -->
+      <origin xyz="0 0 0.010" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.032" length="0.006"/>
+      </geometry>
+      <material name="sensor_white"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.041" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.030" length="0.082"/>
+      </geometry>
+    </collision>
+    <xacro:inertia_cylinder mass="0.87" r="0.030" l="0.082"/>
+  </link>
+
+  <!-- Joint cap for wrist_1 (joint_4) -->
+  <xacro:joint_cap name="wrist_1" radius="0.030"/>
+
+  <!-- ========================
+       WRIST 2 LINK (Link 5)
+       Second wrist segment — offset axis
+       Length: 82mm
+  ======================== -->
+  <link name="wrist_2_link">
+    <visual>
+      <!-- Wrist 2 housing -->
+      <origin xyz="0 0 0.041" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.028" length="0.082"/>
+      </geometry>
+      <material name="joint_housing_dark"/>
+    </visual>
+    <visual>
+      <!-- Orange accent band -->
+      <origin xyz="0 0 0.058" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.0295" length="0.008"/>
+      </geometry>
+      <material name="arm_orange"/>
+    </visual>
+    <visual>
+      <!-- Sensor ring -->
+      <origin xyz="0 0 0.010" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.030" length="0.006"/>
+      </geometry>
+      <material name="sensor_white"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.041" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.028" length="0.082"/>
+      </geometry>
+    </collision>
+    <xacro:inertia_cylinder mass="0.87" r="0.028" l="0.082"/>
+  </link>
+
+  <!-- Joint cap for wrist_2 (joint_5) -->
+  <xacro:joint_cap name="wrist_2" radius="0.028"/>
+
+  <!-- ========================
+       WRIST 3 LINK (Link 6)
+       Final wrist / tool rotation
+       Length: 82mm
+  ======================== -->
+  <link name="wrist_3_link">
+    <visual>
+      <!-- Wrist 3 housing -->
+      <origin xyz="0 0 0.041" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.026" length="0.082"/>
+      </geometry>
+      <material name="joint_housing_dark"/>
+    </visual>
+    <visual>
+      <!-- Orange accent band -->
+      <origin xyz="0 0 0.058" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.0275" length="0.008"/>
+      </geometry>
+      <material name="arm_orange"/>
+    </visual>
+    <visual>
+      <!-- Sensor ring -->
+      <origin xyz="0 0 0.010" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.028" length="0.006"/>
+      </geometry>
+      <material name="sensor_white"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.041" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.026" length="0.082"/>
+      </geometry>
+    </collision>
+    <xacro:inertia_cylinder mass="0.80" r="0.026" l="0.082"/>
+  </link>
+
+  <!-- Joint cap for wrist_3 (joint_6) -->
+  <xacro:joint_cap name="wrist_3" radius="0.026"/>
+
+  <!-- ========================
+       TOOL FLANGE LINK (Link 7)
+       End-effector mounting plate
+       Fixed to wrist_3
+  ======================== -->
+  <link name="tool_flange">
+    <visual>
+      <!-- Main flange disc — brushed steel -->
+      <origin xyz="0 0 0.008" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.031" length="0.016"/>
+      </geometry>
+      <material name="flange_steel"/>
+    </visual>
+    <visual>
+      <!-- Bolt ring detail -->
+      <origin xyz="0 0 0.001" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.034" length="0.004"/>
+      </geometry>
+      <material name="bolt_metal"/>
+    </visual>
+    <visual>
+      <!-- Center tool bore -->
+      <origin xyz="0 0 0.014" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.010" length="0.006"/>
+      </geometry>
+      <material name="cable_grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.008" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.031" length="0.016"/>
+      </geometry>
+    </collision>
+    <xacro:inertia_cylinder mass="0.20" r="0.031" l="0.016"/>
+  </link>
+
+  <!-- ========================
+       TCP — TOOL CENTER POINT
+       Massless reference frame
+  ======================== -->
+  <link name="tcp"/>
+
+</robot>

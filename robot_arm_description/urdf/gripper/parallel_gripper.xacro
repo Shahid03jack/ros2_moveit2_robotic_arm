@@ -1,0 +1,107 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ============================================================
+       MAGNETIC GRIPPER — Master File
+       robot_arm_description/urdf/gripper/parallel_gripper.xacro
+
+       Replaces the parallel jaw gripper with a magnetic gripper.
+
+       Includes:
+         1. gripper_links.xacro   — gripper_base_link + magnet_pad_link
+         2. gripper_joints.xacro  — flange_to_gripper + gripper_to_magnet
+
+       REMOVED vs parallel gripper version:
+         - ros2_control block for left_finger_joint  (no moving joints)
+         - Gazebo mimic joint plugin                 (nothing to mimic)
+         - Finger surface properties                 (no fingers)
+
+       Box attach/detach is handled by the Gazebo DetachableJoint
+       plugin declared in gazebo.xacro (inside the robot_arm model
+       entity). Triggered by ROS topic publish from pick_place.cpp
+       via ros_gz_bridge. No controller, no joint command needed.
+
+       Gazebo surface properties:
+         gripper_base_link — standard metal contact
+         magnet_pad_link   — high friction metal face so the box
+                             does not slip before the joint locks
+  ============================================================ -->
+
+  <!-- ============================================================
+       1. INCLUDES
+  ============================================================ -->
+  <xacro:include filename="$(find robot_arm_description)/urdf/gripper/gripper_links.xacro"/>
+  <xacro:include filename="$(find robot_arm_description)/urdf/gripper/gripper_joints.xacro"/>
+
+  <!-- ============================================================
+       2. GAZEBO SURFACE PROPERTIES
+
+       gripper_base_link — standard aluminium housing
+       magnet_pad_link   — high friction steel face
+         mu=2.0 gives strong static friction so the box stays put
+         from contact until the DetachableJoint activates (~300ms).
+         kp=1e6 stiff contact prevents the pad sinking into the box.
+  ============================================================ -->
+
+  <!-- Gripper base housing -->
+  <gazebo reference="gripper_base_link">
+    <material>Gazebo/DarkGrey</material>
+    <surface>
+      <friction>
+        <ode>
+          <mu>0.5</mu>
+          <mu2>0.5</mu2>
+        </ode>
+      </friction>
+      <contact>
+        <ode>
+          <kp>1e5</kp>
+          <kd>10.0</kd>
+        </ode>
+      </contact>
+    </surface>
+    <self_collide>false</self_collide>
+  </gazebo>
+
+  <!-- Magnet pad — high friction active face -->
+  <gazebo reference="magnet_pad_link">
+    <material>Gazebo/DarkGrey</material>
+    <surface>
+      <friction>
+        <ode>
+          <!-- High static friction — holds box until joint activates -->
+          <mu>2.0</mu>
+          <mu2>2.0</mu2>
+          <fdir1>0 0 1</fdir1>
+        </ode>
+        <torsional>
+          <coefficient>0.5</coefficient>
+        </torsional>
+      </friction>
+      <contact>
+        <ode>
+          <!-- Stiff contact — pad does not sink into box surface -->
+          <kp>1e6</kp>
+          <kd>10.0</kd>
+          <min_depth>0.0005</min_depth>
+          <max_vel>0.01</max_vel>
+        </ode>
+      </contact>
+    </surface>
+    <self_collide>false</self_collide>
+  </gazebo>
+
+  <!-- Disable fixed joint lumping so magnet_pad_link keeps its own
+       collision shape in Gazebo — required for DetachableJoint to
+       find the link by name in the physics world. Without this,
+       Gazebo merges fixed-chain links and magnet_pad_link disappears
+       as a named entity, breaking the parent_link lookup. -->
+  <gazebo reference="flange_to_gripper">
+    <disableFixedJointLumping>true</disableFixedJointLumping>
+  </gazebo>
+
+  <gazebo reference="gripper_to_magnet">
+    <disableFixedJointLumping>true</disableFixedJointLumping>
+  </gazebo>
+
+</robot>

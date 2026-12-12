@@ -1,0 +1,86 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Image rotation about the camera look axis (rad). pi = upright fix. -->
+  <xacro:property name="camera_roll" value="${pi}"/>
+
+  <!-- ============================================================
+       GRIPPER JOINTS — Magnetic Gripper + Side-Mounted Camera
+       robot_arm_description/urdf/gripper/gripper_joints.xacro
+
+       Joint tree:
+         tool_flange
+           └── flange_to_gripper       → gripper_base_link
+                 ├── gripper_to_magnet → magnet_pad_link
+                 └── gripper_to_camera → camera_link
+                       └── camera_to_optical → camera_optical_link
+
+       ══════════════════════════════════════════════════════════════
+       FRAME FACTS
+         tool_flange points DOWN (EEF pitch = pi), and flange_to_gripper
+         flips it again by pi, so in gripper_base_link:
+           -Z = DOWN toward the workspace  (magnet pad + its face are here)
+           +Z = UP, toward the arm
+           +Y / -Y = sideways (safe for mounting)
+           +X = toward the arm body (avoid)
+
+       CAMERA PLACEMENT
+         The camera looks along camera +X. Pitch +pi/2 maps camera +X
+         to gripper -Z, i.e. exactly the magnet-face direction, so the
+         camera and magnet face the same way.
+
+         Magnet pad face (outer) sits at gripper z = -0.032 (disc at -0.0325).
+         Camera lens front tip is 0.008 ahead of the camera origin, so
+         origin z = -0.0245 puts the lens flush with the magnet face.
+
+         y = +0.051 : pad half-width is 0.040, camera half-width is 0.010,
+                      so the camera body sits just beside the pad
+                      (1 mm gap, no overlap).
+  ============================================================ -->
+
+  <!-- ============================================================
+       JOINT 1 — FLANGE TO GRIPPER BASE  (DO NOT CHANGE)
+  ============================================================ -->
+  <joint name="flange_to_gripper" type="fixed">
+    <parent link="tool_flange"/>
+    <child  link="gripper_base_link"/>
+    <origin xyz="0 0 0.016" rpy="0 ${pi} 0"/>
+  </joint>
+
+  <!-- ============================================================
+       JOINT 2 — GRIPPER BASE TO MAGNET PAD  (unchanged)
+  ============================================================ -->
+  <joint name="gripper_to_magnet" type="fixed">
+    <parent link="gripper_base_link"/>
+    <child  link="magnet_pad_link"/>
+    <origin xyz="0 0 -0.022" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ============================================================
+       JOINT 3 — GRIPPER BASE TO CAMERA
+       xyz = "0 0.051 -0.0245" : beside the magnet pad, lens flush with
+                                 the magnet face (see header)
+       rpy = "roll ${pi/2} 0"  : pitch maps camera +X (look) -> gripper -Z (down),
+                                 same direction as the magnet face.
+                                 roll spins the image around the look axis
+                                 (image up = camera +Z). Change camera_roll
+                                 below if the picture is rotated:
+                                   0 / ${pi/2} / ${pi} / ${-pi/2}
+  ============================================================ -->
+  <joint name="gripper_to_camera" type="fixed">
+    <parent link="gripper_base_link"/>
+    <child  link="camera_link"/>
+    <origin xyz="0 0.051 -0.0245" rpy="${camera_roll} ${pi/2} 0"/>
+  </joint>
+
+  <!-- ============================================================
+       JOINT 4 — CAMERA TO OPTICAL FRAME
+       Standard ROS optical frame: rpy="-pi/2  0  -pi/2"
+  ============================================================ -->
+  <joint name="camera_to_optical" type="fixed">
+    <parent link="camera_link"/>
+    <child  link="camera_optical_link"/>
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+
+</robot>

@@ -1,0 +1,256 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ============================================================
+       JOINTS — Industrial 6-DOF Robotic Arm
+       UR5/KUKA-style | ROS 2 Jazzy + MoveIt 2 ready
+       
+       Joint layout:
+         base_link
+           └─ joint_1 (revolute, Z) ──► shoulder_link
+                └─ joint_2 (revolute, Y) ──► upper_arm_link
+                     └─ joint_3 (revolute, Y) ──► forearm_link
+                          └─ joint_4 (revolute, Y) ──► wrist_1_link
+                               └─ joint_5 (revolute, Z) ──► wrist_2_link
+                                    └─ joint_6 (revolute, Y) ──► wrist_3_link
+                                         └─ joint_flange (fixed) ──► tool_flange
+                                              └─ joint_tcp (fixed) ──► tcp
+
+       Joint cap links are attached via fixed joints flush to
+       the rotating face of each revolute joint.
+  ============================================================ -->
+
+  <!-- ============================================================
+       JOINT 1 — Base Rotation
+       Parent: base_link → Child: shoulder_link
+       Axis: Z (yaw) | Range: ±360°
+  ============================================================ -->
+  <joint name="joint_1" type="revolute">
+    <parent link="base_link"/>
+    <child  link="shoulder_link"/>
+    <origin xyz="0 0 0.089" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit
+      lower="${-2.0 * pi}"
+      upper="${ 2.0 * pi}"
+      effort="150.0"
+      velocity="3.14"/>
+    <dynamics damping="0.8" friction="0.3"/>
+  </joint>
+
+  <!-- Joint 1 cap — fixed to base_link, sits at top face of base -->
+  <joint name="joint_1_cap_ring_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="shoulder_cap_ring"/>
+    <origin xyz="0 0 0.083" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="joint_1_cap_disc_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="shoulder_cap_disc"/>
+    <origin xyz="0 0 0.083" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ============================================================
+       JOINT 2 — Shoulder Pitch
+       Parent: shoulder_link → Child: upper_arm_link
+       Axis: Y (pitch) | Range: -180° to +90°
+  ============================================================ -->
+  <joint name="joint_2" type="revolute">
+    <parent link="shoulder_link"/>
+    <child  link="upper_arm_link"/>
+    <origin xyz="0 0 0.100" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit
+      lower="${-pi}"
+      upper="${0.5 * pi}"
+      effort="150.0"
+      velocity="3.14"/>
+    <dynamics damping="0.8" friction="0.3"/>
+  </joint>
+
+  <!-- Joint 2 caps — one each side of the shoulder pivot -->
+  <joint name="joint_2_cap_ring_base_joint" type="fixed">
+    <parent link="shoulder_link"/>
+    <child  link="upper_arm_base_cap_ring"/>
+    <origin xyz="0 0 0.094" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="joint_2_cap_disc_base_joint" type="fixed">
+    <parent link="shoulder_link"/>
+    <child  link="upper_arm_base_cap_disc"/>
+    <origin xyz="0 0 0.094" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Top side cap (attached to upper_arm_link base) -->
+  <joint name="joint_2_cap_ring_top_joint" type="fixed">
+    <parent link="upper_arm_link"/>
+    <child  link="upper_arm_top_cap_ring"/>
+    <origin xyz="0 0 0.418" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="joint_2_cap_disc_top_joint" type="fixed">
+    <parent link="upper_arm_link"/>
+    <child  link="upper_arm_top_cap_disc"/>
+    <origin xyz="0 0 0.418" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ============================================================
+       JOINT 3 — Elbow Pitch
+       Parent: upper_arm_link → Child: forearm_link
+       Axis: Y (pitch) | Range: -170° to +170°
+  ============================================================ -->
+  <joint name="joint_3" type="revolute">
+    <parent link="upper_arm_link"/>
+    <child  link="forearm_link"/>
+    <origin xyz="0 0 0.425" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit
+      lower="${-0.944 * pi}"
+      upper="${0.944 * pi}"
+      effort="150.0"
+      velocity="3.14"/>
+    <dynamics damping="0.5" friction="0.2"/>
+  </joint>
+
+  <!-- Joint 3 caps — elbow pivot both sides -->
+  <joint name="joint_3_cap_ring_base_joint" type="fixed">
+    <parent link="upper_arm_link"/>
+    <child  link="forearm_base_cap_ring"/>
+    <origin xyz="0 0 0.419" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="joint_3_cap_disc_base_joint" type="fixed">
+    <parent link="upper_arm_link"/>
+    <child  link="forearm_base_cap_disc"/>
+    <origin xyz="0 0 0.419" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Top side cap -->
+  <joint name="joint_3_cap_ring_top_joint" type="fixed">
+    <parent link="forearm_link"/>
+    <child  link="forearm_top_cap_ring"/>
+    <origin xyz="0 0 0.386" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="joint_3_cap_disc_top_joint" type="fixed">
+    <parent link="forearm_link"/>
+    <child  link="forearm_top_cap_disc"/>
+    <origin xyz="0 0 0.386" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ============================================================
+       JOINT 4 — Wrist 1 Pitch
+       Parent: forearm_link → Child: wrist_1_link
+       Axis: Y (pitch) | Range: ±360°
+  ============================================================ -->
+  <joint name="joint_4" type="revolute">
+    <parent link="forearm_link"/>
+    <child  link="wrist_1_link"/>
+    <origin xyz="0 0 0.392" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit
+      lower="${-2.0 * pi}"
+      upper="${ 2.0 * pi}"
+      effort="28.0"
+      velocity="6.28"/>
+    <dynamics damping="0.3" friction="0.1"/>
+  </joint>
+
+  <!-- Joint 4 cap -->
+  <joint name="joint_4_cap_ring_joint" type="fixed">
+    <parent link="forearm_link"/>
+    <child  link="wrist_1_cap_ring"/>
+    <origin xyz="0 0 0.386" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="joint_4_cap_disc_joint" type="fixed">
+    <parent link="forearm_link"/>
+    <child  link="wrist_1_cap_disc"/>
+    <origin xyz="0 0 0.386" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ============================================================
+       JOINT 5 — Wrist 2 Yaw
+       Parent: wrist_1_link → Child: wrist_2_link
+       Axis: Z (yaw) | Range: ±360°
+  ============================================================ -->
+  <joint name="joint_5" type="revolute">
+    <parent link="wrist_1_link"/>
+    <child  link="wrist_2_link"/>
+    <origin xyz="0 0 0.082" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit
+      lower="${-2.0 * pi}"
+      upper="${ 2.0 * pi}"
+      effort="28.0"
+      velocity="6.28"/>
+    <dynamics damping="0.3" friction="0.1"/>
+  </joint>
+
+  <!-- Joint 5 cap -->
+  <joint name="joint_5_cap_ring_joint" type="fixed">
+    <parent link="wrist_1_link"/>
+    <child  link="wrist_2_cap_ring"/>
+    <origin xyz="0 0 0.076" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="joint_5_cap_disc_joint" type="fixed">
+    <parent link="wrist_1_link"/>
+    <child  link="wrist_2_cap_disc"/>
+    <origin xyz="0 0 0.076" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ============================================================
+       JOINT 6 — Wrist 3 Roll
+       Parent: wrist_2_link → Child: wrist_3_link
+       Axis: Y (pitch/roll) | Range: ±360°
+  ============================================================ -->
+  <joint name="joint_6" type="revolute">
+    <parent link="wrist_2_link"/>
+    <child  link="wrist_3_link"/>
+    <origin xyz="0 0 0.082" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit
+      lower="${-2.0 * pi}"
+      upper="${ 2.0 * pi}"
+      effort="28.0"
+      velocity="6.28"/>
+    <dynamics damping="0.3" friction="0.1"/>
+  </joint>
+
+  <!-- Joint 6 cap -->
+  <joint name="joint_6_cap_ring_joint" type="fixed">
+    <parent link="wrist_2_link"/>
+    <child  link="wrist_3_cap_ring"/>
+    <origin xyz="0 0 0.076" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="joint_6_cap_disc_joint" type="fixed">
+    <parent link="wrist_2_link"/>
+    <child  link="wrist_3_cap_disc"/>
+    <origin xyz="0 0 0.076" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ============================================================
+       JOINT FLANGE — Fixed
+       Parent: wrist_3_link → Child: tool_flange
+  ============================================================ -->
+  <joint name="joint_flange" type="fixed">
+    <parent link="wrist_3_link"/>
+    <child  link="tool_flange"/>
+    <origin xyz="0 0 0.082" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ============================================================
+       JOINT TCP — Tool Center Point
+       Parent: tool_flange → Child: tcp
+       Offset 16mm from flange face
+  ============================================================ -->
+  <joint name="joint_tcp" type="fixed">
+    <parent link="tool_flange"/>
+    <child  link="tcp"/>
+    <origin xyz="0 0 0.016" rpy="0 0 0"/>
+  </joint>
+
+</robot>

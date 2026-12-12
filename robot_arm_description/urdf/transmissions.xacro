@@ -1,0 +1,78 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ============================================================
+       TRANSMISSIONS — Industrial 6-DOF Robotic Arm
+       ROS 2 Jazzy + ros2_control ready
+       
+       Each joint gets:
+         - transmission type: SimpleTransmission
+         - hardware interface: PositionJointInterface
+         - mechanical reduction: realistic gear ratios
+           (large joints = higher reduction, wrist = lower)
+  ============================================================ -->
+
+  <!-- ========================
+       TRANSMISSION MACRO
+       Keeps it DRY — one macro
+       for all 6 joints
+  ======================== -->
+  <xacro:macro name="transmission_block" params="joint_name reduction">
+    <transmission name="${joint_name}_transmission">
+      <type>transmission_interface/SimpleTransmission</type>
+
+      <joint name="${joint_name}">
+        <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+      </joint>
+
+      <actuator name="${joint_name}_motor">
+        <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        <mechanicalReduction>${reduction}</mechanicalReduction>
+      </actuator>
+    </transmission>
+  </xacro:macro>
+
+  <!-- ============================================================
+       JOINT 1 — Base Rotation
+       Heavy load, high reduction
+       Servo: ~150 Nm output
+       Gear ratio: 100:1
+  ============================================================ -->
+  <xacro:transmission_block joint_name="joint_1" reduction="100"/>
+
+  <!-- ============================================================
+       JOINT 2 — Shoulder Pitch
+       Heaviest load (full arm weight)
+       Gear ratio: 100:1
+  ============================================================ -->
+  <xacro:transmission_block joint_name="joint_2" reduction="100"/>
+
+  <!-- ============================================================
+       JOINT 3 — Elbow Pitch
+       Medium load (forearm + wrist)
+       Gear ratio: 75:1
+  ============================================================ -->
+  <xacro:transmission_block joint_name="joint_3" reduction="75"/>
+
+  <!-- ============================================================
+       JOINT 4 — Wrist 1 Pitch
+       Light load, faster motion
+       Gear ratio: 50:1
+  ============================================================ -->
+  <xacro:transmission_block joint_name="joint_4" reduction="50"/>
+
+  <!-- ============================================================
+       JOINT 5 — Wrist 2 Yaw
+       Light load, faster motion
+       Gear ratio: 50:1
+  ============================================================ -->
+  <xacro:transmission_block joint_name="joint_5" reduction="50"/>
+
+  <!-- ============================================================
+       JOINT 6 — Wrist 3 Roll
+       Lightest load, fastest motion
+       Gear ratio: 32:1
+  ============================================================ -->
+  <xacro:transmission_block joint_name="joint_6" reduction="32"/>
+
+</robot>
