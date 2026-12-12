@@ -1,0 +1,66 @@
+# ============================================================
+# PICK AND PLACE CONFIG — robot_arm_control
+# ROS 2 Jazzy — wrapped under ros__parameters
+#
+# MAGNETIC GRIPPER UPDATE:
+#   gripper_open / gripper_closed / gripper_half_open /
+#   gripper_action_wait removed — no finger joints to command.
+#   Box attach/detach handled by Gazebo DetachableJoint plugin
+#   via ROS topic publish in pick_place.cpp.
+# ============================================================
+
+pick_place_node:
+  ros__parameters:
+
+    arm_group:          "arm"
+    gripper_group:      "gripper"
+    planning_frame:     "world"
+    end_effector_link:  "tool_flange"
+    pick_box:           "box_red"
+
+    velocity_scaling:     0.3
+    acceleration_scaling: 0.2
+    planning_time:        15.0
+    planning_attempts:    10.0
+    cartesian_step:       0.005
+    cartesian_fraction_threshold: 0.95
+
+    hover_height:         0.15
+    lift_height:          0.20
+
+    approach_roll:  3.14159
+    approach_pitch: 0.0
+    approach_yaw:   0.0
+
+    goal_position_tolerance:    0.005
+    goal_orientation_tolerance: 0.01
+
+    # --------------------------------------------------------
+    # Box positions (world frame)
+    # Table top at z=0.690, box center z = 0.690 + 0.05 = 0.740
+    # Hover z = 0.740 + 0.15 = 0.890
+    # --------------------------------------------------------
+    box_red_position:    [0.40, -0.40, 0.740]
+    box_blue_position:   [0.40, -0.52, 0.740]
+    box_green_position:  [0.52, -0.40, 0.740]
+    box_yellow_position: [0.52, -0.52, 0.740]
+
+    box_red_size:    [0.10, 0.10, 0.10]
+    box_blue_size:   [0.12, 0.12, 0.08]
+    box_green_size:  [0.08, 0.08, 0.12]
+    box_yellow_size: [0.15, 0.10, 0.06]
+
+    # Pick table: top at z=0.690, height=0.30, center at z=0.540
+    pick_table_position:  [0.46, -0.46, 0.540]
+    pick_table_size:      [0.50, 0.50, 0.300]
+
+    # Place table: mirror on positive-Y side
+    place_table_position: [0.46,  0.46, 0.540]
+    place_table_size:     [0.50, 0.50, 0.300]
+
+    # Place box center lands on top of place table
+    place_position: [0.40, 0.40, 0.740]
+
+    home_pose:   "home"
+    zero_pose:   "zero"
+    ready_pose:  "ready"
